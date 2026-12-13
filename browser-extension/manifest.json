@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Where — Save to Where",
   "short_name": "Where",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Save the page you're on to Where — with a title, a note and a project. Everything stays on your computer.",
   "icons": {
     "16": "icons/icon-16.png",
