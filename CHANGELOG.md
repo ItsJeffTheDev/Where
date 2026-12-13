@@ -9,6 +9,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ## [0.8.0] — Markdown notes and writing improvements
 
 ### Added
+- Browser extension automatically checks and reconnects to the paired desktop app after browser startup and periodically while open. Pairing approval is still required once and revoked access requires pairing again.
+- Live folder indexing progress with processed/total file counts and a completion percentage in Settings.
 - **Markdown notes** with a local Edit/Preview mode and formatting toolbar for headings, bold, italic, lists, checklists, links, inline code and quotes.
 - Markdown preview renders on-device; the original Markdown source remains stored as plain text in the local database.
 
