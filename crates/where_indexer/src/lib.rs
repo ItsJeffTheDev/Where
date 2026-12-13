@@ -313,7 +313,7 @@ mod tests {
         let dir = tree();
         let mut store = Store::open_in_memory().unwrap();
         let r = index_folder(&mut store, dir.path(), &IndexOptions::default()).unwrap();
-        assert_eq!((r.scanned, r.added), (3, 3), "{r:?}");
+        assert_eq!((r.scanned, r.total, r.added), (3, 3, 3), "{r:?}");
 
         let pdf = store
             .get_by_source_key(&source_key(
