@@ -6,6 +6,16 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] — Markdown notes and writing improvements
+
+### Added
+- **Markdown notes** with a local Edit/Preview mode and formatting toolbar for headings, bold, italic, lists, checklists, links, inline code and quotes.
+- Markdown preview renders on-device; the original Markdown source remains stored as plain text in the local database.
+
+### Changed
+- Bumped the workspace and desktop app version to 0.8.0.
+
+
 ## [0.7.0] — 2026-09-26 · Governance, CI hardening and macOS licence fix
 
 ### Added
