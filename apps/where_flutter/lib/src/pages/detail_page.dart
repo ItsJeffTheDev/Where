@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../widgets/markdown_note_editor.dart';
+
 import '../actions.dart';
 import '../models.dart';
 import '../state.dart';
@@ -334,21 +336,20 @@ class _DetailBodyState extends State<_DetailBody> {
                   FadeSlideIn(
                     index: 3,
                     child: Stack(children: [
-                      TextField(
-                        controller: _body,
-                        onChanged: _onBodyChanged,
-                        maxLines: null,
-                        minLines: o.kind == 'note' ? 12 : (o.kind == 'bookmark' ? 6 : 4),
-                        style: t.bodyLarge?.copyWith(height: 1.55),
-                        decoration: InputDecoration(
-                          hintText: o.kind == 'note'
-                              ? 'Start writing…'
-                              : o.kind == 'bookmark'
-                                  ? 'Add a note about this site…'
-                                  : 'Add details…',
-                          contentPadding: const EdgeInsets.all(18),
+                      if (o.kind == 'note')
+                        MarkdownNoteEditor(controller: _body, onChanged: _onBodyChanged)
+                      else
+                        TextField(
+                          controller: _body,
+                          onChanged: _onBodyChanged,
+                          maxLines: null,
+                          minLines: o.kind == 'bookmark' ? 6 : 4,
+                          style: t.bodyLarge?.copyWith(height: 1.55),
+                          decoration: InputDecoration(
+                            hintText: o.kind == 'bookmark' ? 'Add a note about this site…' : 'Add details…',
+                            contentPadding: const EdgeInsets.all(18),
+                          ),
                         ),
-                      ),
                       Positioned(
                         right: 12,
                         bottom: 10,
