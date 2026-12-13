@@ -58,6 +58,7 @@ pub struct IndexReport {
     pub root: String,
     pub folder_id: String,
     pub scanned: u64,
+    pub total: u64,
     pub added: u64,
     pub updated: u64,
     pub unchanged: u64,
@@ -74,11 +75,34 @@ pub fn index_folder(
     root: impl AsRef<Path>,
     opts: &IndexOptions,
 ) -> Result<IndexReport> {
+    index_folder_with_progress(store, root, opts, |_, _| {})
+}
+
+/// Index a folder and report (processed files, total files) as work advances.
+/// The callback runs on the indexing thread and should remain lightweight.
+pub fn index_folder_with_progress<F>(
+    store: &mut Store,
+    root: impl AsRef<Path>,
+    opts: &IndexOptions,
+    mut progress: F,
+) -> Result<IndexReport>
+where
+    F: FnMut(u64, u64),
+{
     let root = fs::canonicalize(root.as_ref())
         .map_err(|e| StorageError::Invalid(format!("cannot open {:?}: {e}", root.as_ref())))?;
     if !root.is_dir() {
         return Err(StorageError::Invalid(format!("{root:?} is not a folder")));
     }
+
+    let total = WalkDir::new(&root)
+        .follow_links(false)
+        .into_iter()
+        .filter_entry(|e| e.depth() == 0 || !is_excluded(e, opts))
+        .filter_map(|entry| entry.ok())
+        .filter(|entry| entry.file_type().is_file())
+        .count() as u64;
+    progress(0, total);
 
     store.in_transaction(|store| {
         let folder_name = root
@@ -97,6 +121,7 @@ pub fn index_folder(
         let mut report = IndexReport {
             root: root.to_string_lossy().into_owned(),
             folder_id: folder.id.clone(),
+            total,
             ..Default::default()
         };
         let mut seen: HashSet<String> = HashSet::new();
@@ -118,6 +143,7 @@ pub fn index_folder(
                 continue;
             }
             report.scanned += 1;
+            progress(report.scanned, total);
             let key = source_key(entry.path());
             seen.insert(key.clone());
             match index_file(store, entry.path(), &key, opts) {
@@ -148,6 +174,7 @@ pub fn index_folder(
         }
 
         store.register_index_root(&report.root, &folder.id)?;
+        progress(total, total);
         Ok(report)
     })
 }
@@ -286,7 +313,7 @@ mod tests {
         let dir = tree();
         let mut store = Store::open_in_memory().unwrap();
         let r = index_folder(&mut store, dir.path(), &IndexOptions::default()).unwrap();
-        assert_eq!((r.scanned, r.added), (3, 3), "{r:?}");
+        assert_eq!((r.scanned, r.total, r.added), (3, 3, 3), "{r:?}");
 
         let pdf = store
             .get_by_source_key(&source_key(

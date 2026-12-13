@@ -9,7 +9,7 @@
 Your files, notes, tasks and projects, connected and searchable in one place.
 Local-first. Private by default. No account needed.
 
-[![Version](https://img.shields.io/badge/version-0.7.0_alpha-4F5BD5)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.8.0_alpha-4F5BD5)](CHANGELOG.md)
 [![CI](https://github.com/ItsJeffTheDev/Where/actions/workflows/ci.yml/badge.svg)](https://github.com/ItsJeffTheDev/Where/actions/workflows/ci.yml)
 ![Platform](https://img.shields.io/badge/platform-Windows_%7C_macOS_%7C_Linux-0078D6)
 ![Rust](https://img.shields.io/badge/core-Rust-B7410E)
@@ -47,7 +47,7 @@ with **your real files**, fully offline. See
   because it's inside the *Website* project.
 - **Projects** collect tasks, notes and folders, with a progress bar.
 - **Tasks** with checkboxes, *In progress* status and filters.
-- **Notes** that save as you type and can belong to a project.
+- **Notes** that save as you type, support Markdown editing and preview, and can belong to a project.
 - **Links** from your browser: click the Where button (or Alt+Shift+W) on
   any page to save it with a title, a note and a project. Addresses are
   clickable and searchable. [Browser extension →](browser-extension/)

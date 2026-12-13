@@ -175,13 +175,36 @@ pub unsafe extern "C" fn where_recent(
 
 /// Index a folder the user picked → `{"ok": IndexReport}`
 #[no_mangle]
-pub unsafe extern "C" fn where_index_folder(h: *mut Handle, path: *const c_char) -> *mut c_char {
-    let path = match arg(path) {
-        Ok(v) => v.to_string(),
+pub unsafe extern "C" fn where_index_folder(h: *mut Handle, request: *const c_char) -> *mut c_char {
+    let req: Value = match arg(request).and_then(|r| serde_json::from_str(r).map_err(err)) {
+        Ok(v) => v,
         Err(e) => return respond::<()>(Err(e)),
     };
+    let path = match req["path"].as_str() {
+        Some(v) => v.to_string(),
+        None => return respond::<()>(Err("path is required".into())),
+    };
+    let progress_file = req["progress_file"].as_str().map(str::to_string);
     with_store(h, |s| {
-        where_indexer::index_folder(s, &path, &Default::default()).map_err(err)
+        let mut last_written = 0u64;
+        where_indexer::index_folder_with_progress(
+            s,
+            &path,
+            &Default::default(),
+            |processed, total| {
+                if let Some(file) = &progress_file {
+                    if processed == total || processed.saturating_sub(last_written) >= 10 {
+                        let payload = json!({
+                            "processed": processed,
+                            "total": total,
+                            "percent": if total == 0 { 100 } else { ((processed * 100) / total).min(100) }
+                        });
+                        let _ = std::fs::write(file, payload.to_string());
+                        last_written = processed;
+                    }
+                }
+            },
+        ).map_err(err)
     })
 }
 

@@ -114,6 +114,40 @@ class SettingsPage extends StatelessWidget {
                           onPressed: () => openPath(context, f),
                         ),
                       ),
+                  if (state.indexing) ...[
+                    const SizedBox(height: 12),
+                    Row(children: [
+                      const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          state.indexingTotal > 0
+                              ? 'Indexing ${state.indexingScanned} of ${state.indexingTotal} files'
+                              : 'Preparing folder scan…',
+                          style: t.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                        ),
+                      ),
+                      if (state.indexingTotal > 0)
+                        Text('${(state.indexingProgress * 100).round()}%',
+                            style: t.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    ],
+                    ),
+                    const SizedBox(height: 8),
+                    LinearProgressIndicator(
+                      value: state.indexingTotal > 0 ? state.indexingProgress : null,
+                      minHeight: 6,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(state.indexingLabel ?? 'Indexing',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                  ],
                   const SizedBox(height: 10),
                   Row(children: [
                     FilledButton.tonalIcon(
@@ -168,7 +202,7 @@ class SettingsPage extends StatelessWidget {
               FadeSlideIn(
                 index: 5,
                 child: Center(
-                  child: Text('Where 0.4.0 · alpha · local-first',
+                  child: Text('Where 0.8.0 · alpha · local-first',
                       style: t.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
                 ),
               ),

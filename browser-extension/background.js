@@ -60,3 +60,45 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   pairing.then(sendResponse);
   return true; // respond asynchronously
 });
+
+
+// Keep the saved pairing alive across browser and desktop-app restarts.
+// The token is already stored locally; this only checks whether Where is
+// reachable and never asks the user to pair again unless access was revoked.
+const WHERE_HEARTBEAT = 'where-connection-check';
+
+async function checkWhereConnection() {
+  const token = await whereToken();
+  if (!token) {
+    chrome.action.setBadgeText({ text: '' });
+    return;
+  }
+  const r = await whereCall('/v1/status', { timeoutMs: 2500 });
+  if (r.ok && r.data.connected) {
+    chrome.action.setBadgeBackgroundColor({ color: '#2E7D32' });
+    chrome.action.setBadgeText({ text: '✓' });
+    chrome.action.setTitle({ title: 'Connected to Where' });
+  } else if (r.status === 401) {
+    await setWhereToken(null);
+    chrome.action.setBadgeBackgroundColor({ color: '#EF6C00' });
+    chrome.action.setBadgeText({ text: '!' });
+    chrome.action.setTitle({ title: 'Reconnect to Where' });
+  } else {
+    // Keep the token: Where may simply be closed and will reconnect when it
+    // starts again. The next alarm retries automatically.
+    chrome.action.setBadgeText({ text: '' });
+    chrome.action.setTitle({ title: 'Where is offline — will retry automatically' });
+  }
+}
+
+chrome.runtime.onStartup.addListener(() => {
+  chrome.alarms.create(WHERE_HEARTBEAT, { periodInMinutes: 1 });
+  checkWhereConnection();
+});
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.alarms.create(WHERE_HEARTBEAT, { periodInMinutes: 1 });
+  checkWhereConnection();
+});
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === WHERE_HEARTBEAT) checkWhereConnection();
+});
