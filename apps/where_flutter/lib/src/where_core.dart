@@ -174,8 +174,14 @@ class WhereCore {
         (p) => _relate(_handle, p),
       );
 
-  Map<String, dynamic> indexFolder(String path) =>
-      _withString(path, (p) => _index(_handle, p)) as Map<String, dynamic>;
+  Map<String, dynamic> indexFolder(String path, {String? progressFile}) =>
+      _withString(
+        jsonEncode({
+          'path': path,
+          if (progressFile != null) 'progress_file': progressFile,
+        }),
+        (p) => _index(_handle, p),
+      ) as Map<String, dynamic>;
 
   List<dynamic> indexRoots() => _decode(_indexRoots(_handle)) as List<dynamic>;
 
