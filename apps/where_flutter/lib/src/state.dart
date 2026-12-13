@@ -64,7 +64,7 @@ class WhereState extends ChangeNotifier {
   String? indexingLabel;
   int indexingScanned = 0;
   int indexingTotal = 0;
-  double get indexingProgress => indexingTotal <= 0 ? 0 : (indexingScanned / indexingTotal).clamp(0.0, 1.0);
+  double get indexingProgress => indexingTotal <= 0 ? 0 : (indexingScanned / indexingTotal).clamp(0.0, 1.0).toDouble();
 
   /// Browsers allowed to save links (see browser_bridge.dart).
   List<BrowserClient> browserClients = [];
