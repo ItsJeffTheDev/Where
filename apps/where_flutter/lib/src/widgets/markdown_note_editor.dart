@@ -91,7 +91,7 @@ class _MarkdownNoteEditorState extends State<MarkdownNoteEditor> {
             width: double.infinity,
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+              color: scheme.surfaceContainerHighest.withOpacity(0.35),
               border: Border.all(color: scheme.outlineVariant),
               borderRadius: BorderRadius.circular(12),
             ),
