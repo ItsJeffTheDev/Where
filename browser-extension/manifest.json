@@ -27,7 +27,7 @@
       "description": "Save this page to Where"
     }
   },
-  "permissions": ["activeTab", "storage", "contextMenus"],
+  "permissions": ["activeTab", "storage", "contextMenus", "alarms"],
   "host_permissions": ["http://127.0.0.1:47771/*"],
   "minimum_chrome_version": "116"
 }
