@@ -197,7 +197,7 @@ pub unsafe extern "C" fn where_index_folder(h: *mut Handle, request: *const c_ch
                         let payload = json!({
                             "processed": processed,
                             "total": total,
-                            "percent": if total == 0 { 100 } else { ((processed * 100) / total).min(100) }
+                            "percent": processed.saturating_mul(100).checked_div(total).unwrap_or(100).min(100)
                         });
                         let _ = std::fs::write(file, payload.to_string());
                         last_written = processed;
