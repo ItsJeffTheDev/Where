@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -61,6 +62,9 @@ class WhereState extends ChangeNotifier {
   ThemeMode themeMode = ThemeMode.system;
   bool indexing = false;
   String? indexingLabel;
+  int indexingScanned = 0;
+  int indexingTotal = 0;
+  double get indexingProgress => indexingTotal <= 0 ? 0 : (indexingScanned / indexingTotal).clamp(0.0, 1.0);
 
   /// Browsers allowed to save links (see browser_bridge.dart).
   List<BrowserClient> browserClients = [];
@@ -188,18 +192,36 @@ class WhereState extends ChangeNotifier {
     if (indexing) return;
     indexing = true;
     indexingLabel = path;
+    indexingScanned = 0;
+    indexingTotal = 0;
+    final progressFile = File(
+      '${Directory.systemTemp.path}${Platform.pathSeparator}where-index-progress-${DateTime.now().microsecondsSinceEpoch}.json',
+    );
     notifyListeners();
     final db = core.dbPath;
     final lib = core.libraryPath;
+    final poll = Timer.periodic(const Duration(milliseconds: 180), (_) {
+      try {
+        if (!progressFile.existsSync()) return;
+        final data = jsonDecode(progressFile.readAsStringSync()) as Map<String, dynamic>;
+        indexingScanned = (data['processed'] as num?)?.toInt() ?? indexingScanned;
+        indexingTotal = (data['total'] as num?)?.toInt() ?? indexingTotal;
+        notifyListeners();
+      } catch (_) {
+        // The native indexer may be writing the small progress file right now.
+      }
+    });
     try {
       final report = await Isolate.run(() {
         final c = WhereCore.open(db, libraryPath: lib);
         try {
-          return c.indexFolder(path);
+          return c.indexFolder(path, progressFile: progressFile.path);
         } finally {
           c.close();
         }
       });
+      indexingScanned = (report['scanned'] as num?)?.toInt() ?? indexingScanned;
+      indexingTotal = (report['total'] as num?)?.toInt() ?? indexingTotal;
       toast('Indexed ${report['scanned']} files — ${report['added']} new, '
           '${report['updated']} updated, ${report['removed']} removed');
     } on WhereException catch (e) {
@@ -207,6 +229,8 @@ class WhereState extends ChangeNotifier {
     } catch (e) {
       toast('Indexing failed: $e', error: true);
     } finally {
+      poll.cancel();
+      try { if (progressFile.existsSync()) progressFile.deleteSync(); } catch (_) {}
       indexing = false;
       indexingLabel = null;
       bump();
