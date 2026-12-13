@@ -121,6 +121,7 @@ where
         let mut report = IndexReport {
             root: root.to_string_lossy().into_owned(),
             folder_id: folder.id.clone(),
+            total,
             ..Default::default()
         };
         let mut seen: HashSet<String> = HashSet::new();
