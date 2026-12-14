@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 
 import '../actions.dart';
 import '../models.dart';
@@ -67,16 +68,26 @@ class NotesPage extends StatelessWidget {
                           ]),
                           const SizedBox(height: 10),
                           Expanded(
-                            child: Text(
-                              n.body.isEmpty ? 'Empty note' : n.body,
-                              maxLines: 4,
-                              overflow: TextOverflow.fade,
-                              style: t.bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                                fontStyle: n.body.isEmpty ? FontStyle.italic : FontStyle.normal,
-                                height: 1.4,
-                              ),
-                            ),
+                            child: n.body.trim().isEmpty
+                                ? Text('Empty note',
+                                    style: t.bodySmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                      fontStyle: FontStyle.italic,
+                                    ))
+                                : ClipRect(
+                                    child: MarkdownBody(
+                                      data: n.body,
+                                      shrinkWrap: true,
+                                      styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(ctx)).copyWith(
+                                        p: t.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
+                                        h1: t.titleSmall,
+                                        h2: t.titleSmall,
+                                        h3: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                                        listBullet: t.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                                        blockSpacing: 5,
+                                      ),
+                                    ),
+                                  ),
                           ),
                           Text(timeAgo(n.updatedAt),
                               style: t.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
