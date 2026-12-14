@@ -9,7 +9,7 @@
 Your files, notes, tasks and projects, connected and searchable in one place.
 Local-first. Private by default. No account needed.
 
-[![Version](https://img.shields.io/badge/version-0.9.0-4F5BD5)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.0-4F5BD5)](CHANGELOG.md)
 [![CI](https://github.com/ItsJeffTheDev/Where/actions/workflows/ci.yml/badge.svg)](https://github.com/ItsJeffTheDev/Where/actions/workflows/ci.yml)
 ![Platform](https://img.shields.io/badge/platform-Windows_%7C_macOS_%7C_Linux-0078D6)
 ![Rust](https://img.shields.io/badge/core-Rust-B7410E)
