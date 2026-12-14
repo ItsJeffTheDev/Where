@@ -109,7 +109,7 @@ class LinkRow extends StatelessWidget {
 
     return HoverCard(
       onTap: () => openDetail(context, link.id),
-      padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+      padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SiteAvatar(url: url),
         const SizedBox(width: 14),
@@ -119,8 +119,20 @@ class LinkRow extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 2),
-            UrlText(url: url, style: t.bodySmall),
+            const SizedBox(height: 7),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest.withAlpha(90),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: scheme.outlineVariant.withAlpha(80)),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.link_rounded, size: 14, color: scheme.onSurfaceVariant),
+                const SizedBox(width: 6),
+                Flexible(child: UrlText(url: url, style: t.bodySmall, maxLines: 1)),
+              ]),
+            ),
             if (link.body.trim().isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
@@ -140,11 +152,13 @@ class LinkRow extends StatelessWidget {
           ]),
         ),
         IconButton(
+          visualDensity: VisualDensity.compact,
           tooltip: 'Copy link',
           icon: const Icon(Icons.content_copy_rounded, size: 18),
           onPressed: url.isEmpty ? null : () => copyText(context, url),
         ),
         IconButton(
+          visualDensity: VisualDensity.compact,
           tooltip: 'Open in browser',
           icon: const Icon(Icons.open_in_new_rounded, size: 20),
           onPressed: url.isEmpty ? null : () => openUrl(context, url),
