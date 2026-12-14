@@ -423,6 +423,41 @@ class _DetailBodyState extends State<_DetailBody> {
 }
 
 
+
+Color _projectColor(String? name) {
+  switch (name) {
+    case 'blue': return Colors.blue;
+    case 'cyan': return Colors.cyan;
+    case 'teal': return Colors.teal;
+    case 'green': return Colors.green;
+    case 'lime': return Colors.lime;
+    case 'amber': return Colors.amber;
+    case 'orange': return Colors.orange;
+    case 'deepOrange': return Colors.deepOrange;
+    case 'red': return Colors.red;
+    case 'pink': return Colors.pink;
+    case 'purple': return Colors.purple;
+    default: return Colors.indigo;
+  }
+}
+
+IconData _projectIcon(String? name) {
+  switch (name) {
+    case 'rocket': return Icons.rocket_launch_outlined;
+    case 'code': return Icons.code;
+    case 'palette': return Icons.palette_outlined;
+    case 'school': return Icons.school_outlined;
+    case 'work': return Icons.work_outline;
+    case 'star': return Icons.star_outline;
+    case 'heart': return Icons.favorite_border;
+    case 'home': return Icons.home_outlined;
+    case 'campaign': return Icons.campaign_outlined;
+    case 'cloud': return Icons.cloud_outlined;
+    case 'sports_esports': return Icons.sports_esports_outlined;
+    default: return Icons.folder_special_outlined;
+  }
+}
+
 /// Project-specific workspace: a compact overview plus focused collections.
 class _ProjectWorkspace extends StatefulWidget {
   const _ProjectWorkspace({required this.detail, required this.onAddFolder});
@@ -454,6 +489,7 @@ class _ProjectWorkspaceState extends State<_ProjectWorkspace> {
     final notes = children.where((x) => x.kind == 'note').toList();
     final links = children.where((x) => x.kind == 'bookmark').toList();
     final files = children.where((x) => x.kind == 'folder' || x.kind == 'file').toList();
+    final pinned = children.where((x) => x.prop('pinned') == 'true' || x.properties['pinned'] == true).toList();
     final done = tasks.where((x) => x.isDone).length;
     final items = switch (_tab) {
       1 => tasks,
@@ -463,7 +499,57 @@ class _ProjectWorkspaceState extends State<_ProjectWorkspace> {
       _ => children,
     };
 
+    final project = widget.detail.object;
+    final accent = _projectColor(project.prop('project_color'));
+    final cover = project.prop('cover_image') ?? '';
+    final priority = project.prop('priority') ?? 'normal';
+    final dueDate = DateTime.tryParse(project.prop('due_date') ?? '');
+    final timeline = <(DateTime, String, IconData)>[
+      (project.createdAt, 'Project created', Icons.flag_outlined),
+      for (final child in children)
+        (child.updatedAt, '${child.title} updated', child.info.icon),
+    ]..sort((a, b) => b.$1.compareTo(a.$1));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (cover.isNotEmpty)
+        ClipRRect(
+          borderRadius: BorderRadius.circular(WhereTheme.radius),
+          child: Image.network(
+            cover,
+            height: 150,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+        ),
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: accent.withAlpha(20),
+          borderRadius: BorderRadius.circular(WhereTheme.radius),
+          border: Border.all(color: accent.withAlpha(75)),
+        ),
+        child: Row(children: [
+          CircleAvatar(
+            backgroundColor: accent.withAlpha(35),
+            foregroundColor: accent,
+            child: Icon(_projectIcon(project.prop('project_icon'))),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(project.title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text(
+              'Priority: ${priority[0].toUpperCase()}${priority.substring(1)}${dueDate == null ? '' : ' · Due ${dueDate.month}/${dueDate.day}/${dueDate.year}'}',
+              style: t.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ])),
+          OutlinedButton.icon(
+            onPressed: () => _editProjectSettings(context, project),
+            icon: const Icon(Icons.tune, size: 16),
+            label: const Text('Customize'),
+          ),
+        ]),
+      ),
+      const SizedBox(height: 12),
       Row(children: [
         Expanded(child: _ProjectStat(label: 'Tasks', value: '${tasks.length}', icon: Icons.check_circle_outline)),
         const SizedBox(width: 10),
@@ -532,6 +618,25 @@ class _ProjectWorkspaceState extends State<_ProjectWorkspace> {
           ],
         ),
       ),
+      if (_tab == 0 && pinned.isNotEmpty) ...[
+        const SizedBox(height: 18),
+        Text('Pinned resources', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        for (final item in pinned.take(5))
+          ListTile(
+            dense: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+            leading: Icon(item.info.icon, color: accent),
+            title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text(item.info.singular),
+            trailing: IconButton(
+              tooltip: 'Unpin resource',
+              icon: const Icon(Icons.push_pin, size: 17),
+              onPressed: () => WhereScope.read(context).updateProperties(item, {'pinned': null}),
+            ),
+            onTap: () => openDetail(context, item.id),
+          ),
+      ],
       const SizedBox(height: 12),
       if (items.isEmpty)
         Container(
@@ -558,17 +663,141 @@ class _ProjectWorkspaceState extends State<_ProjectWorkspace> {
         for (var i = 0; i < items.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 7),
-            child: FadeSlideIn(
-              index: i,
-              child: items[i].kind == 'task'
-                  ? TaskRow(task: items[i], showProject: false)
-                  : items[i].kind == 'bookmark'
-                      ? LinkRow(link: items[i], showProject: false)
-                      : _RelatedRow(object: items[i]),
-            ),
+            child: Row(children: [
+              Expanded(child: FadeSlideIn(
+                index: i,
+                child: items[i].kind == 'task'
+                    ? TaskRow(task: items[i], showProject: false)
+                    : items[i].kind == 'bookmark'
+                        ? LinkRow(link: items[i], showProject: false)
+                        : _RelatedRow(object: items[i]),
+              )),
+              IconButton(
+                tooltip: (items[i].properties['pinned'] == true || items[i].prop('pinned') == 'true') ? 'Unpin resource' : 'Pin resource',
+                icon: Icon(
+                  (items[i].properties['pinned'] == true || items[i].prop('pinned') == 'true')
+                      ? Icons.push_pin
+                      : Icons.push_pin_outlined,
+                  size: 17,
+                ),
+                onPressed: () => WhereScope.read(context).updateProperties(
+                  items[i],
+                  {'pinned': !(items[i].properties['pinned'] == true || items[i].prop('pinned') == 'true')},
+                ),
+              ),
+            ]),
           ),
+      if (_tab == 0) ...[
+        const SizedBox(height: 22),
+        Text('Recent activity', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        for (final event in timeline.take(8))
+          ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(event.$3, size: 18, color: scheme.onSurfaceVariant),
+            title: Text(event.$2, maxLines: 1, overflow: TextOverflow.ellipsis),
+            trailing: Text(timeAgo(event.$1), style: t.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+          ),
+      ],
     ]);
   }
+  Future<void> _editProjectSettings(BuildContext context, WObject project) async {
+    final state = WhereScope.read(context);
+    final cover = TextEditingController(text: project.prop('cover_image') ?? '');
+    var color = project.prop('project_color') ?? 'indigo';
+    var icon = project.prop('project_icon') ?? 'folder';
+    var priority = project.prop('priority') ?? 'normal';
+    var due = DateTime.tryParse(project.prop('due_date') ?? '');
+    const colors = ['indigo', 'blue', 'cyan', 'teal', 'green', 'lime', 'amber', 'orange', 'deepOrange', 'red', 'pink', 'purple'];
+    const icons = ['folder', 'rocket', 'code', 'palette', 'school', 'work', 'star', 'heart', 'home', 'campaign', 'cloud', 'sports_esports'];
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(builder: (context, setLocal) => AlertDialog(
+        title: const Text('Customize project'),
+        content: SizedBox(width: 460, child: SingleChildScrollView(child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DropdownButtonFormField<String>(
+              value: color,
+              decoration: const InputDecoration(labelText: 'Project color'),
+              items: [for (final c in colors) DropdownMenuItem(value: c, child: Text(c))],
+              onChanged: (v) { if (v != null) setLocal(() => color = v); },
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: icon,
+              decoration: const InputDecoration(labelText: 'Project icon'),
+              items: [for (final i in icons) DropdownMenuItem(value: i, child: Text(i))],
+              onChanged: (v) { if (v != null) setLocal(() => icon = v); },
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: priority,
+              decoration: const InputDecoration(labelText: 'Priority'),
+              items: const [
+                DropdownMenuItem(value: 'low', child: Text('Low')),
+                DropdownMenuItem(value: 'normal', child: Text('Normal')),
+                DropdownMenuItem(value: 'high', child: Text('High')),
+                DropdownMenuItem(value: 'urgent', child: Text('Urgent')),
+              ],
+              onChanged: (v) { if (v != null) setLocal(() => priority = v); },
+            ),
+            const SizedBox(height: 12),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Deadline'),
+              subtitle: Text(due == null ? 'No deadline' : '${due!.month}/${due!.day}/${due!.year}'),
+              trailing: Wrap(children: [
+                IconButton(
+                  tooltip: 'Choose date',
+                  icon: const Icon(Icons.calendar_month_outlined),
+                  onPressed: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: due ?? DateTime.now(),
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(2100),
+                    );
+                    if (picked != null) setLocal(() => due = picked);
+                  },
+                ),
+                if (due != null) IconButton(
+                  tooltip: 'Clear deadline',
+                  icon: const Icon(Icons.clear),
+                  onPressed: () => setLocal(() => due = null),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: cover,
+              decoration: const InputDecoration(
+                labelText: 'Cover image URL',
+                hintText: 'https://example.com/image.jpg',
+                prefixIcon: Icon(Icons.image_outlined),
+              ),
+            ),
+          ],
+        ))),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save')),
+        ],
+      )),
+    );
+    if (result == true) {
+      state.updateProperties(project, {
+        'project_color': color,
+        'project_icon': icon,
+        'priority': priority,
+        'due_date': due?.toIso8601String(),
+        'cover_image': cover.text.trim().isEmpty ? null : cover.text.trim(),
+      });
+    }
+    cover.dispose();
+  }
+
 }
 
 class _ProjectStat extends StatelessWidget {
