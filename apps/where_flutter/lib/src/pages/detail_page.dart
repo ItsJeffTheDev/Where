@@ -365,61 +365,40 @@ class _DetailBodyState extends State<_DetailBody> {
                 if (o.kind == 'project')
                   FadeSlideIn(
                     index: 4,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 18),
-                      child: Wrap(spacing: 8, runSpacing: 8, children: [
-                        FilledButton.tonalIcon(
-                          onPressed: () => newObject(context, 'task', project: o),
-                          icon: const Icon(Icons.add_task, size: 18),
-                          label: const Text('Add task'),
-                        ),
-                        FilledButton.tonalIcon(
-                          onPressed: () => newObject(context, 'note', project: o),
-                          icon: const Icon(Icons.note_add_outlined, size: 18),
-                          label: const Text('Add note'),
-                        ),
-                        FilledButton.tonalIcon(
-                          onPressed: () => showAddLinkDialog(context, project: o),
-                          icon: const Icon(Icons.add_link, size: 18),
-                          label: const Text('Add link'),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: () => _indexIntoProject(context),
-                          icon: const Icon(Icons.create_new_folder_outlined, size: 18),
-                          label: const Text('Add a folder'),
-                        ),
-                      ]),
+                    child: _ProjectWorkspace(
+                      detail: d,
+                      onAddFolder: () => _indexIntoProject(context),
                     ),
-                  ),
-                if (groups.isEmpty)
-                  FadeSlideIn(
-                    index: 5,
-                    child: Text(
-                      o.kind == 'project'
-                          ? 'Nothing in this project yet. Add tasks, notes or a folder above.'
-                          : 'Not connected to anything yet.',
-                      style: t.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-                    ),
-                  ),
-                for (final entry in groups.entries) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10, top: 6),
-                    child: Text(_capitalize(entry.key),
-                        style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  ),
-                  for (var i = 0; i < entry.value.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: FadeSlideIn(
-                        index: i + 5,
-                        child: entry.value[i].object.kind == 'task'
-                            ? TaskRow(task: entry.value[i].object, showProject: false)
-                            : entry.value[i].object.kind == 'bookmark'
-                                ? LinkRow(link: entry.value[i].object, showProject: false)
-                                : _RelatedRow(object: entry.value[i].object),
+                  )
+                else ...[
+                  if (groups.isEmpty)
+                    FadeSlideIn(
+                      index: 5,
+                      child: Text(
+                        'Not connected to anything yet.',
+                        style: t.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
                       ),
                     ),
-                  const SizedBox(height: 14),
+                  for (final entry in groups.entries) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10, top: 6),
+                      child: Text(_capitalize(entry.key),
+                          style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    ),
+                    for (var i = 0; i < entry.value.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: FadeSlideIn(
+                          index: i + 5,
+                          child: entry.value[i].object.kind == 'task'
+                              ? TaskRow(task: entry.value[i].object, showProject: false)
+                              : entry.value[i].object.kind == 'bookmark'
+                                  ? LinkRow(link: entry.value[i].object, showProject: false)
+                                  : _RelatedRow(object: entry.value[i].object),
+                        ),
+                      ),
+                    const SizedBox(height: 14),
+                  ],
                 ],
               ]),
             ),
@@ -441,6 +420,185 @@ class _DetailBodyState extends State<_DetailBody> {
   }
 
   static String _capitalize(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+}
+
+
+/// Project-specific workspace: a compact overview plus focused collections.
+class _ProjectWorkspace extends StatefulWidget {
+  const _ProjectWorkspace({required this.detail, required this.onAddFolder});
+
+  final Detail detail;
+  final VoidCallback onAddFolder;
+
+  @override
+  State<_ProjectWorkspace> createState() => _ProjectWorkspaceState();
+}
+
+class _ProjectWorkspaceState extends State<_ProjectWorkspace> {
+  int _tab = 0;
+
+  static const _tabs = <(String, IconData)>[
+    ('Overview', Icons.dashboard_outlined),
+    ('Tasks', Icons.check_circle_outline),
+    ('Notes', Icons.sticky_note_2_outlined),
+    ('Links', Icons.link_rounded),
+    ('Files', Icons.folder_outlined),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final state = WhereScope.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final children = widget.detail.children;
+    final tasks = children.where((x) => x.kind == 'task').toList();
+    final notes = children.where((x) => x.kind == 'note').toList();
+    final links = children.where((x) => x.kind == 'bookmark').toList();
+    final files = children.where((x) => x.kind == 'folder' || x.kind == 'file').toList();
+    final done = tasks.where((x) => x.isDone).length;
+    final items = switch (_tab) {
+      1 => tasks,
+      2 => notes,
+      3 => links,
+      4 => files,
+      _ => children,
+    };
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(child: _ProjectStat(label: 'Tasks', value: '${tasks.length}', icon: Icons.check_circle_outline)),
+        const SizedBox(width: 10),
+        Expanded(child: _ProjectStat(label: 'Notes', value: '${notes.length}', icon: Icons.sticky_note_2_outlined)),
+        const SizedBox(width: 10),
+        Expanded(child: _ProjectStat(label: 'Links', value: '${links.length}', icon: Icons.link_rounded)),
+        const SizedBox(width: 10),
+        Expanded(child: _ProjectStat(label: 'Files', value: '${files.length}', icon: Icons.folder_outlined)),
+      ]),
+      if (tasks.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        Row(children: [
+          Text('Project progress', style: t.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+          const Spacer(),
+          Text('${(done / tasks.length * 100).round()}% · $done of ${tasks.length} tasks',
+              style: t.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
+        ]),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(99),
+          child: LinearProgressIndicator(
+            value: done / tasks.length,
+            minHeight: 7,
+            backgroundColor: scheme.surfaceContainerHighest,
+          ),
+        ),
+      ],
+      const SizedBox(height: 22),
+      Row(children: [
+        Text('Project workspace', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        const Spacer(),
+        PopupMenuButton<String>(
+          tooltip: 'Add to project',
+          onSelected: (value) {
+            if (value == 'task') newObject(context, 'task', project: widget.detail.object);
+            if (value == 'note') newObject(context, 'note', project: widget.detail.object);
+            if (value == 'link') showAddLinkDialog(context, project: widget.detail.object);
+            if (value == 'folder') widget.onAddFolder();
+          },
+          itemBuilder: (_) => const [
+            PopupMenuItem(value: 'task', child: ListTile(dense: true, leading: Icon(Icons.add_task), title: Text('New task'))),
+            PopupMenuItem(value: 'note', child: ListTile(dense: true, leading: Icon(Icons.note_add_outlined), title: Text('New note'))),
+            PopupMenuItem(value: 'link', child: ListTile(dense: true, leading: Icon(Icons.add_link), title: Text('Add link'))),
+            PopupMenuItem(value: 'folder', child: ListTile(dense: true, leading: Icon(Icons.create_new_folder_outlined), title: Text('Index a folder'))),
+          ],
+          child: FilledButton.tonalIcon(
+            onPressed: null,
+            icon: const Icon(Icons.add, size: 18),
+            label: const Text('Add new'),
+          ),
+        ),
+      ]),
+      const SizedBox(height: 12),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (var i = 0; i < _tabs.length; i++) ...[
+              if (i > 0) const SizedBox(width: 7),
+              ChoiceChip(
+                selected: _tab == i,
+                avatar: Icon(_tabs[i].$2, size: 16),
+                label: Text('${_tabs[i].$1}${i == 1 ? ' · ${tasks.length}' : i == 2 ? ' · ${notes.length}' : i == 3 ? ' · ${links.length}' : i == 4 ? ' · ${files.length}' : ''}'),
+                onSelected: (_) => setState(() => _tab = i),
+              ),
+            ],
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      if (items.isEmpty)
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(WhereTheme.radius),
+            border: Border.all(color: scheme.outlineVariant.withAlpha(90)),
+          ),
+          child: Column(children: [
+            Icon(_tabs[_tab].$2, size: 28, color: scheme.onSurfaceVariant),
+            const SizedBox(height: 8),
+            Text(_tab == 0 ? 'This project is ready for its first item' : 'No ${_tabs[_tab].$1.toLowerCase()} yet',
+                style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text(_tab == 0
+                ? 'Add tasks, notes, links or folders to keep everything together.'
+                : 'Add something to this project and it will appear here.',
+                textAlign: TextAlign.center,
+                style: t.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+          ]),
+        )
+      else
+        for (var i = 0; i < items.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 7),
+            child: FadeSlideIn(
+              index: i,
+              child: items[i].kind == 'task'
+                  ? TaskRow(task: items[i], showProject: false)
+                  : items[i].kind == 'bookmark'
+                      ? LinkRow(link: items[i], showProject: false)
+                      : _RelatedRow(object: items[i]),
+            ),
+          ),
+    ]);
+  }
+}
+
+class _ProjectStat extends StatelessWidget {
+  const _ProjectStat({required this.label, required this.value, required this.icon});
+
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: scheme.outlineVariant.withAlpha(90)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, size: 17, color: scheme.primary),
+        const SizedBox(height: 8),
+        Text(value, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        Text(label, style: t.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+      ]),
+    );
+  }
 }
 
 class _RelatedRow extends StatelessWidget {
