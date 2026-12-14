@@ -213,7 +213,8 @@ that connects your projects, tasks, notes and files.
 - No sync, accounts, AI or activity tracking (all by design for now).
 - Windows only for the desktop app; macOS and Linux come later (added in 0.3.0).
 
-[Unreleased]: https://github.com/ItsJeffTheDev/Where/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/ItsJeffTheDev/Where/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ItsJeffTheDev/Where/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/ItsJeffTheDev/Where/compare/v0.8.0...v0.9.0
 [0.7.0]: https://github.com/ItsJeffTheDev/Where/compare/v0.4.0...v0.7.0
 [0.4.0]: https://github.com/ItsJeffTheDev/Where/releases/tag/v0.4.0
