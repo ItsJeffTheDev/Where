@@ -6,6 +6,24 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] — First stable release
+
+### Added
+- Rendered Markdown reading mode opens by default for notes and item descriptions, with a clear switch to Edit when you want to make changes.
+- Markdown formatting is supported across notes, project descriptions, task descriptions and saved-link descriptions.
+- Note cards render Markdown formatting instead of showing raw Markdown source.
+- Project workspaces bring Overview, Tasks, Notes, Links and Files together, with project statistics, task progress and quick-add actions.
+- Project customization includes colors, icons, optional cover image URLs, priority and deadlines.
+- Pin important project resources and review recent project activity.
+- Cleaner saved-link rows with readable address chips and quick copy/open actions.
+
+### Changed
+- Version numbers are aligned at 1.0.0 across the Rust workspace, desktop app and release metadata.
+- Markdown content remains plain text in the local database and is rendered on-device.
+
+### Notes
+- Where remains local-first and private by default; Markdown rendering does not require an account or remote service.
+
 ## [0.9.0] — Project workspaces and organization
 
 ### Added
