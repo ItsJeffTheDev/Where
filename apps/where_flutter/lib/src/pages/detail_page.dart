@@ -447,7 +447,6 @@ class _ProjectWorkspaceState extends State<_ProjectWorkspace> {
 
   @override
   Widget build(BuildContext context) {
-    final state = WhereScope.of(context);
     final scheme = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final children = widget.detail.children;
@@ -510,9 +509,8 @@ class _ProjectWorkspaceState extends State<_ProjectWorkspace> {
             PopupMenuItem(value: 'link', child: ListTile(dense: true, leading: Icon(Icons.add_link), title: Text('Add link'))),
             PopupMenuItem(value: 'folder', child: ListTile(dense: true, leading: Icon(Icons.create_new_folder_outlined), title: Text('Index a folder'))),
           ],
-          child: FilledButton.tonalIcon(
-            onPressed: null,
-            icon: const Icon(Icons.add, size: 18),
+          child: Chip(
+            avatar: const Icon(Icons.add, size: 17),
             label: const Text('Add new'),
           ),
         ),
