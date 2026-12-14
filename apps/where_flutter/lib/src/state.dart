@@ -169,6 +169,7 @@ class WhereState extends ChangeNotifier {
   void setStatus(WObject task, String status) =>
       guard(() => core.update(task.id, properties: {'status': status}));
 
+  /// Updates project presentation and planning metadata stored in properties.\n  void updateProperties(WObject object, Map<String, dynamic> properties) =>\n      guard(() => core.update(object.id, properties: properties));\n
   void rename(WObject o, String title) => guard(() => core.update(o.id, title: title));
 
   void saveBody(WObject o, String body) {
