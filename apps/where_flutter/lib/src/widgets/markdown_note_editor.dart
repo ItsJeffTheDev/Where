@@ -18,7 +18,7 @@ class MarkdownNoteEditor extends StatefulWidget {
 }
 
 class _MarkdownNoteEditorState extends State<MarkdownNoteEditor> {
-  bool _preview = false;
+  bool _preview = true;
 
   void _insert(String before, [String after = '']) {
     final value = widget.controller.value;
@@ -75,8 +75,8 @@ class _MarkdownNoteEditorState extends State<MarkdownNoteEditor> {
             const SizedBox(width: 8),
             SegmentedButton<bool>(
               segments: const [
+                ButtonSegment(value: true, label: Text('View'), icon: Icon(Icons.visibility_outlined)),
                 ButtonSegment(value: false, label: Text('Edit'), icon: Icon(Icons.edit_outlined)),
-                ButtonSegment(value: true, label: Text('Preview'), icon: Icon(Icons.visibility_outlined)),
               ],
               selected: {_preview},
               showSelectedIcon: false,
@@ -118,7 +118,7 @@ class _MarkdownNoteEditorState extends State<MarkdownNoteEditor> {
           ),
         const SizedBox(height: 4),
         Text(
-          'Markdown is saved as text on this device. Use Preview to see formatted notes.',
+          _preview ? 'Markdown · Read view' : 'Markdown · Changes save automatically',
           style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
         ),
       ],

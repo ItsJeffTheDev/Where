@@ -336,20 +336,7 @@ class _DetailBodyState extends State<_DetailBody> {
                   FadeSlideIn(
                     index: 3,
                     child: Stack(children: [
-                      if (o.kind == 'note')
-                        MarkdownNoteEditor(controller: _body, onChanged: _onBodyChanged)
-                      else
-                        TextField(
-                          controller: _body,
-                          onChanged: _onBodyChanged,
-                          maxLines: null,
-                          minLines: o.kind == 'bookmark' ? 6 : 4,
-                          style: t.bodyLarge?.copyWith(height: 1.55),
-                          decoration: InputDecoration(
-                            hintText: o.kind == 'bookmark' ? 'Add a note about this site…' : 'Add details…',
-                            contentPadding: const EdgeInsets.all(18),
-                          ),
-                        ),
+                      MarkdownNoteEditor(controller: _body, onChanged: _onBodyChanged),
                       Positioned(
                         right: 12,
                         bottom: 10,
