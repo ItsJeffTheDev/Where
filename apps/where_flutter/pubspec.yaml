@@ -1,7 +1,7 @@
 name: where_flutter
 description: Where — find what you're looking for.
 publish_to: none
-version: 0.8.0+8
+version: 0.9.0+9
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
