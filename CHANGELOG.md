@@ -6,6 +6,26 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0] — Project workspaces and organization
+
+### Added
+- Project workspaces with dedicated Overview, Tasks, Notes, Links and Files tabs.
+- Project statistics and task-completion progress at a glance.
+- Quick-add menu for project tasks, notes, links and indexed folders.
+- Project customization with selectable colors and icons, plus an optional cover image URL.
+- Project priority levels and optional deadlines, shown on project cards.
+- Pin and unpin important project resources for quick access.
+- Recent project activity view based on project creation and connected-item update timestamps.
+
+### Changed
+- Project detail pages use a focused workspace layout with clearer empty states.
+- Project cards surface visual identity, priority and deadlines.
+
+### Notes
+- Project customization metadata is stored locally with the existing object properties; no database migration is required.
+- Cover images are loaded from user-provided URLs and are not uploaded by Where.
+- The activity view summarizes available timestamps; it is not a full audit log.
+
 ## [0.8.0] — Markdown notes and writing improvements
 
 ### Added
@@ -175,7 +195,8 @@ that connects your projects, tasks, notes and files.
 - No sync, accounts, AI or activity tracking (all by design for now).
 - Windows only for the desktop app; macOS and Linux come later (added in 0.3.0).
 
-[Unreleased]: https://github.com/ItsJeffTheDev/Where/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/ItsJeffTheDev/Where/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/ItsJeffTheDev/Where/compare/v0.8.0...v0.9.0
 [0.7.0]: https://github.com/ItsJeffTheDev/Where/compare/v0.4.0...v0.7.0
 [0.4.0]: https://github.com/ItsJeffTheDev/Where/releases/tag/v0.4.0
 [0.3.0]: https://github.com/ItsJeffTheDev/Where/releases/tag/v0.3.0
